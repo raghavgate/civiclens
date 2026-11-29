@@ -2,6 +2,7 @@
 const BASE = 'https://v3.openstates.org';
 
 export function createOpenStatesClient({ apiKey = process.env.OPENSTATES_API_KEY, fetchImpl = globalThis.fetch, timeoutMs = 20000 } = {}) {
+  apiKey = typeof apiKey === 'string' ? apiKey.trim() : apiKey;
   if (!apiKey) throw new Error('OPENSTATES_API_KEY is not set');
   async function get(path, params = {}) {
     const url = new URL(path, BASE);
@@ -11,6 +12,7 @@ export function createOpenStatesClient({ apiKey = process.env.OPENSTATES_API_KEY
     }
     const res = await fetchImpl(url, { headers: { 'x-api-key': apiKey, accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs) });
     if (res.status === 429) throw new Error('Open States rate limit reached');
+    if (res.status === 401 || res.status === 403) throw new Error(`Open States ${res.status}: key rejected (check OPENSTATES_API_KEY)`);
     if (!res.ok) throw new Error(`Open States ${res.status}`);
     return res.json();
   }

@@ -9,6 +9,7 @@ export function createOpenAIProvider({
   timeoutMs = 20000,
   baseUrl = 'https://api.openai.com',
 } = {}) {
+  apiKey = typeof apiKey === 'string' ? apiKey.trim() : apiKey;
   if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
   if (!model) throw new Error('Set CIVICLENS_MODEL to the OpenAI model ID to use');
 

@@ -19,6 +19,17 @@ const SECURITY_HEADERS = {
 };
 const MAX_BODY = 4096;
 
+export function redactSecrets(text) {
+  return String(text).replace(/(api key provided:\s*)\S+/gi, '$1[redacted]').replace(/\b(sk-[A-Za-z0-9_-]{4})[A-Za-z0-9_-]+/g, '$1…').slice(0, 200);
+}
+
+// What a visitor may see: no upstream error text, no fallback reasons, no usage details.
+export function publicResult(result) {
+  const { error, ...rest } = result;
+  const plan = rest.meta?.plan ? { intent: rest.meta.plan.intent, domain: rest.meta.plan.domain, jurisdiction: rest.meta.plan.jurisdiction, source: rest.meta.plan.source } : undefined;
+  return { ...rest, meta: { ...rest.meta, plan, composeUsage: undefined } };
+}
+
 export function createApp({ provider, corpus, log = () => {}, limiter = createLimiter(), trustProxy = false, bills = createBillStore() }) {
   return createServer(async (req, res) => {
     const send = (status, body, type = 'application/json') => {
@@ -51,9 +62,11 @@ export function createApp({ provider, corpus, log = () => {}, limiter = createLi
         try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, { error: 'invalid_json' }); }
         const question = parseAskBody(body);
         const result = await ask(question, { provider, corpus });
-        // Log only operational metadata: never the question text.
-        log({ intent: result.intent, abstained: result.abstained, reason: result.reason, facts: result.facts.length, rejected: result.rejected?.length ?? 0, ms: result.meta.ms });
-        return send(200, result);
+        // Log only operational metadata: never the question text. Upstream error text can echo credentials,
+        // so it goes to the server log only and never to the visitor.
+        const upstream = result.error ?? result.meta.plan?.fallbackReason ?? null;
+        log({ intent: result.intent, abstained: result.abstained, reason: result.reason, facts: result.facts.length, rejected: result.rejected?.length ?? 0, ms: result.meta.ms, ...(upstream ? { upstreamError: redactSecrets(upstream) } : {}) });
+        return send(200, publicResult(result));
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, { error: 'method_not_allowed' });
       const rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '') || 'index.html';
