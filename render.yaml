@@ -19,6 +19,12 @@ services:
         sync: false          # alternative to ANTHROPIC_API_KEY; set one of them
       - key: CIVICLENS_MODEL
         sync: false          # model ID for whichever provider's key is set
+      - key: OPENSTATES_API_KEY
+        sync: false          # optional: live California bill tracking (free key; see docs.openstates.org/api-v3)
+      - key: BILL_REFRESH_HOURS
+        value: "12"
+      - key: BILL_EXTRACT_LIMIT
+        value: "10"          # max new bills sent to the model for impact extraction per refresh
       - key: TRUST_PROXY
         value: "1"           # Render sits behind a proxy; rate limits use the client IP it forwards
       - key: RATE_LIMIT_PER_MINUTE

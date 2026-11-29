@@ -7,6 +7,8 @@ import { ask } from './pipeline.mjs';
 import { parseAskBody, RequestError } from './privacy.mjs';
 import { providerFromEnv } from './providers/index.mjs';
 import { createLimiter, clientId } from './limits.mjs';
+import { createBillStore } from './bills/store.mjs';
+import { createOpenStatesClient } from './bills/openstates.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -17,7 +19,7 @@ const SECURITY_HEADERS = {
 };
 const MAX_BODY = 4096;
 
-export function createApp({ provider, corpus, log = () => {}, limiter = createLimiter(), trustProxy = false }) {
+export function createApp({ provider, corpus, log = () => {}, limiter = createLimiter(), trustProxy = false, bills = createBillStore() }) {
   return createServer(async (req, res) => {
     const send = (status, body, type = 'application/json') => {
       res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...SECURITY_HEADERS });
@@ -25,7 +27,19 @@ export function createApp({ provider, corpus, log = () => {}, limiter = createLi
     };
     try {
       const url = new URL(req.url, 'http://localhost');
-      if (url.pathname === '/api/health') return send(200, { ok: true, provider: provider.name, corpusVersion: corpus.version });
+      if (url.pathname === '/api/health') return send(200, { ok: true, provider: provider.name, corpusVersion: corpus.version, bills: { source: bills.meta.source, lastRefresh: bills.meta.lastRefresh, error: bills.meta.error } });
+      // Bills are public data. The browser fetches them and computes personal impact locally;
+      // nothing about the visitor is sent with these requests.
+      if (url.pathname === '/api/bills' && req.method === 'GET') {
+        const domain = url.searchParams.get('domain');
+        if (domain && !['housing', 'tax', 'healthcare'].includes(domain)) return send(400, { error: 'unknown_domain' });
+        return send(200, { meta: { source: bills.meta.source, lastRefresh: bills.meta.lastRefresh, sessions: bills.meta.sessions }, bills: bills.list({ domain, modeledOnly: url.searchParams.get('modeled') === '1' }) });
+      }
+      const billMatch = url.pathname.match(/^\/api\/bills\/([A-Za-z0-9-]{3,40})$/);
+      if (billMatch && req.method === 'GET') {
+        const bill = bills.get(billMatch[1]);
+        return bill ? send(200, bill) : send(404, { error: 'not_found' });
+      }
       if (url.pathname === '/api/ask') {
         if (req.method !== 'POST') return send(405, { error: 'method_not_allowed' });
         const allowed = limiter.check(clientId(req, trustProxy));
@@ -59,7 +73,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const provider = providerFromEnv();
   const corpus = loadCorpus();
   const port = Number(process.env.PORT ?? 4173);
+  const log = e => console.log(JSON.stringify(e));
+  const client = process.env.OPENSTATES_API_KEY ? createOpenStatesClient() : null;
+  const bills = createBillStore({ client, provider: provider.name === 'mock' ? null : provider, log, cachePath: process.env.BILLS_CACHE_PATH || null,
+    extractLimit: Number(process.env.BILL_EXTRACT_LIMIT ?? 10) });
+  if (client) {
+    const hours = Math.max(1, Number(process.env.BILL_REFRESH_HOURS ?? 12));
+    bills.refresh().then(m => log({ event: 'bills_refreshed', error: m.error, extracted: m.extracted }));
+    setInterval(() => bills.refresh(), hours * 3600 * 1000).unref();
+  }
   const limiter = createLimiter({ perMinute: Number(process.env.RATE_LIMIT_PER_MINUTE ?? 10), perDay: Number(process.env.DAILY_QUESTION_CAP ?? 500) });
-  createApp({ provider, corpus, limiter, trustProxy: process.env.TRUST_PROXY === '1', log: e => console.log(JSON.stringify(e)) })
+  createApp({ provider, corpus, limiter, bills, trustProxy: process.env.TRUST_PROXY === '1', log })
     .listen(port, '0.0.0.0', () => console.log(`CivicLens on port ${port} (provider: ${provider.name}, corpus: ${corpus.version})`));
 }
