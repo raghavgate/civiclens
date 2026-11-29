@@ -175,3 +175,26 @@ test('OpenAI adapter: forced function call, bearer key in header, redacted quest
   assert.equal(providerFromEnv({ OPENAI_API_KEY: 'k', CIVICLENS_MODEL: 'm' }).name, 'openai');
   assert.equal(providerFromEnv({ OPENAI_API_KEY: 'k', ANTHROPIC_API_KEY: 'k2' }).name, 'anthropic');
 });
+
+test('provider errors never reach the visitor; they are logged with the key redacted', async () => {
+  const leaky = createScriptedProvider({ plan: new Error('OpenAI API 401: Incorrect API key provided: h7s7PXQtAbCdEfGh'), answer: new Error('OpenAI API 401: Incorrect API key provided: h7s7PXQtAbCdEfGh') });
+  const logs = [];
+  const server = createApp({ provider: leaky, corpus, log: e => logs.push(e) }).listen(0);
+  try {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/api/ask`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: 'What does Prop 13 say about property tax in California?' }) });
+    const text = await res.text();
+    assert.ok(!text.includes('h7s7'), 'key fragment leaked to client');
+    assert.ok(!text.includes('Incorrect API key'));
+    assert.equal(JSON.parse(text).reason, 'model_error');
+    assert.match(JSON.stringify(logs), /\[redacted\]/);
+    assert.ok(!JSON.stringify(logs).includes('h7s7'));
+  } finally { server.close(); }
+});
+
+test('keys are trimmed before use', async () => {
+  const { createOpenAIProvider } = await import('../server/providers/openai.mjs');
+  let auth;
+  const p = createOpenAIProvider({ apiKey: '  sk-test \n', model: 'm', fetchImpl: async (u, init) => { auth = init.headers.authorization; return new Response('{}', { status: 500 }); } });
+  await assert.rejects(p.plan('q'));
+  assert.equal(auth, 'Bearer sk-test');
+});

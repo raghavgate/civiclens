@@ -9,6 +9,7 @@ export function createAnthropicProvider({
   timeoutMs = 20000,
   baseUrl = 'https://api.anthropic.com',
 } = {}) {
+  apiKey = typeof apiKey === 'string' ? apiKey.trim() : apiKey;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
 
   async function callTool({ system, user, tool, maxTokens }) {
