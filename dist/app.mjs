@@ -89,6 +89,7 @@ function renderTax(){
   $('ptText').textContent=tax.inflation>2?`Inflation is above 2%, so the assessed value grows at the 2% cap. At a ${r.rate.toFixed(2)}% total rate, the tax is ${money(r.annualTax)} versus ${money(r.ifReassessed)} if the home were taxed on market value — a ${money(Math.abs(r.gap))} ${r.gap>=0?'difference a new buyer of the same home would pay':'difference'}.`:`Assessed value grows with inflation (${tax.inflation}%), under the 2% cap. At a ${r.rate.toFixed(2)}% total rate, the tax is ${money(r.annualTax)}.`
 }
 async function ask(question){
+  window.dispatchEvent(new CustomEvent('civiclens:question',{detail:question}))
   $('routing').textContent='Checking sources…'
   let r
   try{r=await fetchAnswer(question)}catch{r=localAnswer(question)}

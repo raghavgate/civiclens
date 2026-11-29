@@ -10,3 +10,33 @@
 .evrecord{border-top:1px solid var(--line);padding:10px 0;font-size:13px;line-height:1.55}.evrecord blockquote{margin:6px 0;padding-left:10px;border-left:3px solid var(--lime);color:var(--muted)}
 .status{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 .proptax{border:1px solid var(--line);background:#fff;border-radius:18px;padding:20px 22px;margin:0 0 24px;max-width:860px}
+
+.bills{max-width:960px;margin:0 auto 48px;padding:0 24px}
+.bills h2{margin:8px 0 6px}
+.profile{border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px 20px;margin:16px 0}
+.profile summary{cursor:pointer;font-weight:600}
+.profilegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px;margin-top:14px}
+.profilegrid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.profilegrid input,.profilegrid select{font:inherit;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.profilegrid .remember{flex-direction:row;align-items:center;gap:8px}
+.billfilters{display:flex;gap:8px;margin:12px 0}
+.billfilters button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.billfilters button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.billlist{display:grid;gap:16px}
+.billcard{border:1px solid var(--line);background:#fff;border-radius:18px;padding:18px 22px;transition:box-shadow .3s}
+.billcard.flash{box-shadow:0 0 0 3px var(--lime)}
+.billcard h3{margin:6px 0 4px;font-size:17px}
+.billtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.billid{font-weight:700;letter-spacing:.5px}
+.status{font-size:10px;letter-spacing:.8px;text-transform:uppercase;border-radius:20px;padding:3px 9px;border:1px solid var(--line)}
+.status.pending{background:#fbf6e6;border-color:#eadca7}.status.law{background:#eef2e5;border-color:#c9d1bd}.status.dead{background:#f1f1ef;color:var(--muted)}
+.impact{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.impacthead{display:flex;gap:10px;align-items:center}
+.unreviewed{font-size:10px;border:1px dashed #c9a94b;border-radius:12px;padding:1px 8px;color:#7a6420}
+.impactsum{font-size:16px;margin:8px 0 4px}.impactsum.protects,.impactsum.saves{color:#1f5f3a}
+.impactlines{margin:4px 0 6px;padding-left:18px;line-height:1.6}
+.impactna{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6}
+.why{margin-top:8px;font-size:12px}.why ul{padding-left:18px;line-height:1.6;color:var(--muted)}.qk{font-family:monospace;color:var(--ink)}
+.profilegrid label[hidden]{display:none}
+form.profilegrid{border:0;box-shadow:none;padding:0;background:transparent;max-width:none;margin:14px 0 0}
+.profilegrid .remember{justify-content:flex-start;align-self:end;padding-bottom:10px}.profilegrid .remember input{flex:none;width:auto;padding:0;margin:0}
