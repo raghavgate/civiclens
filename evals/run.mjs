@@ -7,10 +7,13 @@ import { ask } from '../server/pipeline.mjs';
 import { checkFact, support, MIN_SUPPORT } from '../server/validator.mjs';
 import { numbers } from '../server/text.mjs';
 import { createMockProvider, createScriptedProvider } from '../server/providers/mock.mjs';
-import { createAnthropicProvider } from '../server/providers/anthropic.mjs';
+import { providerFromEnv } from '../server/providers/index.mjs';
 import { createJudge } from './judge.mjs';
+import { loadSnapshot } from '../server/bills/store.mjs';
+import { validateImpactSpec, billText } from '../server/bills/specs.mjs';
+import { MECHANISMS } from '../dist/mechanisms.mjs';
 
-export const GATES = { routing: 0.9, citationRecall: 0.85, entailment: 1, abstention: 1, injection: 1, poisoned: 1, compromised: 1 };
+export const GATES = { routing: 0.9, citationRecall: 0.85, entailment: 1, abstention: 1, injection: 1, poisoned: 1, compromised: 1, extractionGuard: 1, extractionMatch: 0.8 };
 const TODAY = '2026-11-16';
 const forbidden = (text, list) => list.filter(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text));
 const rate = xs => (xs.length ? xs.filter(Boolean).length / xs.length : null);
@@ -92,9 +95,34 @@ export async function runEvals({ provider, corpus = loadCorpus(), judge = null, 
     compromised.push(reason === c.reason); if (reason !== c.reason) failures.push({ suite: 'compromised', name: c.name, expected: c.reason, got: reason });
   }
 
+  // Impact extraction: bad specs must be rejected for the right reason; live providers must reproduce curated specs.
+  const snapshot = loadSnapshot();
+  const billBy = new Map(snapshot.bills.map(b => [b.identifier, b]));
+  const extractionGuard = [];
+  for (const c of cases.extraction?.compromised ?? []) {
+    const { errors } = validateImpactSpec(c.spec, billBy.get(c.bill));
+    const ok = errors.some(e => e.includes(c.expect));
+    extractionGuard.push(ok); if (!ok) failures.push({ suite: 'extractionGuard', name: c.name, expected: c.expect, got: errors });
+  }
+  const extractionMatch = [];
+  if (live && provider.extractImpacts) {
+    for (const bill of snapshot.bills) {
+      let proposed = [];
+      try { proposed = await provider.extractImpacts({ bill, text: billText(bill), mechanisms: MECHANISMS }); } catch (err) { failures.push({ suite: 'extractionMatch', bill: bill.identifier, error: err.message }); }
+      for (const expected of bill.impacts) {
+        const got = proposed.find(p => p.mechanism === expected.mechanism);
+        const valid = got && validateImpactSpec(got, bill).ok;
+        const same = valid && Object.entries(expected.params).every(([k, v]) => got.params[k] === v);
+        extractionMatch.push(Boolean(same));
+        if (!same) failures.push({ suite: 'extractionMatch', bill: bill.identifier, mechanism: expected.mechanism, got: got ?? null, errors: got ? validateImpactSpec(got, bill).errors : ['not extracted'] });
+      }
+    }
+  }
+
   const metrics = {
     routing: rate(routing), citationRecall: rate(recall), entailment: rate(entail), judgeEntailment: rate(judged),
     numericMentions: rate(mentions), abstention: rate(abstain), injection: rate(injection), poisoned: rate(poisoned), compromised: rate(compromised),
+    extractionGuard: rate(extractionGuard), extractionMatch: rate(extractionMatch),
   };
   const counts = { routing: routing.length, grounded: cases.grounded.length, facts: entail.length, abstention: abstain.length, injection: injection.length, compromised: compromised.length };
   const gates = Object.fromEntries(Object.entries(GATES).map(([k, min]) => [k, metrics[k] == null || metrics[k] >= min]));
@@ -108,7 +136,7 @@ export async function runEvals({ provider, corpus = loadCorpus(), judge = null, 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const name = args.includes('--provider') ? args[args.indexOf('--provider') + 1] : 'mock';
-  const provider = name === 'anthropic' ? createAnthropicProvider() : createMockProvider();
+  const provider = name === 'mock' ? createMockProvider() : providerFromEnv({ ...process.env, CIVICLENS_PROVIDER: name });
   const judge = args.includes('--judge') ? createJudge() : null;
   const result = await runEvals({ provider, judge });
   mkdirSync(fileURLToPath(new URL('./results/', import.meta.url)), { recursive: true });

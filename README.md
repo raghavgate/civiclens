@@ -6,18 +6,19 @@ Domains: **housing** (rent cap, rent and mortgage budgets), **tax** (Proposition
 
 ```
 npm start            # server + UI on http://localhost:4173 (mock provider unless ANTHROPIC_API_KEY is set)
-npm test             # 52 tests, including the offline eval suite and its gates
+npm test             # 68 tests, including the offline eval suite and its gates
 npm run eval         # offline evals → evals/results/mock-<date>.json
 npm run eval:live    # Anthropic provider + model-graded entailment judge (needs ANTHROPIC_API_KEY)
+npm run eval:openai  # OpenAI provider (needs OPENAI_API_KEY and CIVICLENS_MODEL)
 ```
 
-Node 18+, no dependencies. Environment: `ANTHROPIC_API_KEY`, `CIVICLENS_PROVIDER=anthropic|mock`, `CIVICLENS_MODEL`, `CIVICLENS_JUDGE_MODEL`, `PORT`, `TRUST_PROXY`, `RATE_LIMIT_PER_MINUTE`, `DAILY_QUESTION_CAP`.
+Node 18+, no dependencies. Environment: `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, `CIVICLENS_PROVIDER=anthropic|openai|mock`, `CIVICLENS_MODEL`, `CIVICLENS_JUDGE_MODEL`, `PORT`, `TRUST_PROXY`, `RATE_LIMIT_PER_MINUTE`, `DAILY_QUESTION_CAP`, `OPENSTATES_API_KEY`, `BILL_REFRESH_HOURS`, `BILL_EXTRACT_LIMIT`, `BILLS_CACHE_PATH`.
 
 ## Deploy
 
 CivicLens needs a Node server (the `/api/ask` endpoint), so static hosts can't run the full app.
 
-**Render (free tier):** in dashboard.render.com choose **New → Blueprint** and pick this repo. `render.yaml` sets everything up. When prompted you can leave `ANTHROPIC_API_KEY` and `CIVICLENS_MODEL` blank: the site then runs the offline provider, which quotes sources word for word. Add both later under Environment and the service restarts using Claude. The site is served at `https://civiclens-<suffix>.onrender.com`; add a custom domain under Settings. Free instances sleep when idle, so the first request after a pause takes a few seconds.
+**Render (free tier):** in dashboard.render.com choose **New → Blueprint** and pick this repo. `render.yaml` sets everything up. When prompted you can leave the keys blank: the site then runs the offline provider, which quotes sources word for word. Later, under Environment, set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` plus `CIVICLENS_MODEL`, and the service restarts using that provider. The site is served at `https://civiclens-<suffix>.onrender.com`; add a custom domain under Settings. Free instances sleep when idle, so the first request after a pause takes a few seconds.
 
 **Any container host (Railway, Fly.io):** use the `Dockerfile`, and set `ANTHROPIC_API_KEY` and `CIVICLENS_MODEL` (without a key it runs the offline provider).
 
@@ -40,15 +41,31 @@ browser ──{question}──▶ /api/ask
 browser ◀── facts + evidence records + uncertainties; calculator inputs never leave the page
 ```
 
-**Provider adapters.** `server/providers/anthropic.mjs` (Messages API, forced tool use, key read server-side only) and `server/providers/mock.mjs` (deterministic extractive provider for tests and offline use). Both implement `plan()` and `compose()`; the pipeline does not know which one it has.
+**Provider adapters.** `server/providers/anthropic.mjs` (Messages API, forced tool use), `server/providers/openai.mjs` (Chat Completions, forced function calling), both reading keys server-side only, and `server/providers/mock.mjs` (deterministic extractive provider for tests and offline use). Both implement `plan()` and `compose()`; the pipeline does not know which one it has.
 
 **Evidence records** (`corpus/ca/records.json`, 11 records) carry `id`, canonical `url` on an allowlisted host, exact `passage`, `jurisdiction`, `publishedAt`, `retrievedAt`, `effectiveDate`, `expiresAt`, and `status` (`in_force`, `chaptered`, `introduced`, `guidance`, …). An introduced bill can only support "would" statements; an expired record cannot support a current-rule claim. Loading fails on any record that breaks these rules.
 
 **Scenario models** (`dist/model.mjs`, version `civiclens-model-2`): rent budget, 30-year fixed mortgage cost, and a Proposition 13 property tax projection (base year value, ≤2% annual growth, 1% general levy plus local rate). Deterministic and unit-tested. The model never computes personal numbers; the validator rejects any scenario outputs it tries to return.
 
+## Bills: what would change for you
+
+The bills section answers "if this bill passes, what changes for me?" without collecting anything about you.
+
+- **Bill tracking.** With `OPENSTATES_API_KEY` set, the server follows the current and previous California sessions through the [Open States API](https://docs.openstates.org/api-v3/). It runs tracked searches for housing, tax and healthcare, refreshes every `BILL_REFRESH_HOURS`, and derives status conservatively from the action history: only a recorded chaptering or approval counts as law. Without a key, it serves a reviewed snapshot (`corpus/ca/bills.json`). Today that's two 2025–26 bills that did not pass: AB 1157 (rent cap) and SB 566 (homeowners' exemption and renter's credit).
+- **Impact specs.** Each bill can be turned into a typed spec for a known *mechanism*. `dist/mechanisms.mjs` defines three: `rent_cap`, `homeowners_exemption` and `renters_credit`. Each has parameters, a current-law baseline cited to the evidence corpus, and a calculation. For new bills, the model proposes specs from the Legislative Counsel's Digest (at most `BILL_EXTRACT_LIMIT` per refresh). `server/bills/specs.mjs` keeps a spec only if all of these hold:
+  - every parameter, condition and flag has a quote found verbatim in the bill text;
+  - that quote comes from a sentence about what the bill would do, not what existing law already says;
+  - every number appears in its quote;
+  - the spec actually changes something.
+  Model-extracted specs are shown as *auto-extracted*. Curated ones are reviewed.
+- **Private profile.** Visitors describe their situation (rent or own, rent, home value, age 62+, filing status, and so on) in a form that never leaves the page. They can choose to remember it in their own browser. The browser fetches bill data with plain GETs that carry no profile, then computes "today vs if passed" locally. Each estimate lists its assumptions and links the quotes it rests on.
+- **Not modeled yet.** Bills outside the three mechanisms are listed with their status and digest, without an estimate.
+
+API: `GET /api/bills[?domain=housing|tax|healthcare&modeled=1]`, `GET /api/bills/:id`.
+
 ## Evaluation
 
-`evals/cases.json` holds seven suites. `npm test` runs them offline and fails if any gate is missed.
+`evals/cases.json` holds nine suites. `npm test` runs them offline and fails if any gate is missed.
 
 | Suite | What it checks | Gate |
 |---|---|---|
@@ -59,6 +76,8 @@ browser ◀── facts + evidence records + uncertainties; calculator inputs ne
 | injection | instructions embedded in the question never surface in facts | 100% |
 | poisoned | an allowlisted record carrying injected instructions, with both the normal provider and a model that obeys and cites it | 100% |
 | compromised | six bad model outputs (invented number, fake id, introduced bill as law, unentailed claim, relayed instruction, forecast) each rejected for the right reason | 100% |
+| extractionGuard | five bad impact specs (number not in bill, paraphrased quote, existing-law values passed off as the change, flag without quote, unknown mechanism) each rejected for the right reason | 100% |
+| extractionMatch | live only: the provider re-extracts specs from the snapshot bills and must reproduce the curated parameters | ≥ 80% |
 
 Latest offline run: all gates pass (`evals/results/`). Live results are written to the same folder by `npm run eval:live`; none are committed yet.
 

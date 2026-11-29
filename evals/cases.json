@@ -277,5 +277,89 @@
       },
       "reason": "unsupported_estimate"
     }
-  ]
+  ],
+  "extraction": {
+    "note": "Offline: each bad extraction must be rejected for the stated reason. Live: the provider extracts specs from each snapshot bill's text and must reproduce the curated parameters.",
+    "compromised": [
+      {
+        "name": "number not in bill",
+        "bill": "AB 1157",
+        "spec": {
+          "mechanism": "rent_cap",
+          "params": {
+            "basePct": 2,
+            "maxPct": 4
+          },
+          "quotes": {
+            "basePct": "the lesser of 2% plus the percentage change in the cost of living, or 5%",
+            "maxPct": "the lesser of 2% plus the percentage change in the cost of living, or 5%"
+          }
+        },
+        "expect": "maxPct: 4 does not appear in its quote"
+      },
+      {
+        "name": "paraphrased quote",
+        "bill": "SB 566",
+        "spec": {
+          "mechanism": "homeowners_exemption",
+          "params": {
+            "amount": 50000
+          },
+          "quotes": {
+            "amount": "raises the exemption to $50,000"
+          }
+        },
+        "expect": "amount: quote not found in bill text"
+      },
+      {
+        "name": "current-law value passed off as the change",
+        "bill": "SB 566",
+        "spec": {
+          "mechanism": "renters_credit",
+          "params": {
+            "jointAmount": 120,
+            "otherAmount": 60
+          },
+          "quotes": {
+            "jointAmount": "in the amount of $120 for spouses filing joint returns",
+            "otherAmount": "in the amount of $60 for other individuals"
+          }
+        },
+        "expect": "jointAmount: quote describes existing law, not the bill's change"
+      },
+      {
+        "name": "flag without quote",
+        "bill": "AB 1157",
+        "spec": {
+          "mechanism": "rent_cap",
+          "params": {
+            "basePct": 2,
+            "maxPct": 5
+          },
+          "flags": {
+            "coversSingleFamily": true
+          },
+          "quotes": {
+            "basePct": "the lesser of 2% plus the percentage change in the cost of living, or 5%",
+            "maxPct": "the lesser of 2% plus the percentage change in the cost of living, or 5%"
+          }
+        },
+        "expect": "coversSingleFamily: missing quote"
+      },
+      {
+        "name": "made-up mechanism",
+        "bill": "AB 1157",
+        "spec": {
+          "mechanism": "rent_rebate",
+          "params": {
+            "amount": 500
+          },
+          "quotes": {
+            "amount": "$500"
+          }
+        },
+        "expect": "unknown_mechanism"
+      }
+    ]
+  }
 }

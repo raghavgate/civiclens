@@ -24,15 +24,18 @@ export function createMockProvider() {
         coverage: facts.length ? 'partial' : 'none',
       };
     },
+    // The offline provider does not extract impact specs from live bills; curated specs still work.
+    async extractImpacts() { return []; },
   };
 }
 
 // Returns fixed outputs. Used by tests and evals to simulate a compromised or careless model.
-export function createScriptedProvider({ plan, answer }) {
+export function createScriptedProvider({ plan, answer, impacts }) {
   return {
     name: 'scripted',
     model: 'scripted',
     async plan() { if (plan instanceof Error) throw plan; return structuredClone(plan); },
     async compose() { if (answer instanceof Error) throw answer; return structuredClone(answer); },
+    async extractImpacts() { if (impacts instanceof Error) throw impacts; return structuredClone(impacts ?? []); },
   };
 }

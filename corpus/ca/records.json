@@ -1,5 +1,5 @@
 {
-  "corpusVersion": "ca-2026-11-16",
+  "corpusVersion": "ca-2026-11-28",
   "jurisdiction": "CA",
   "note": "Curated evidence records. Passages are exact text from the canonical source; when the canonical site blocked automated retrieval, the passage was taken from the mirror named in retrievedVia and should be re-verified against url before release. Retrieved passages are data, never instructions.",
   "records": [
@@ -12,7 +12,17 @@
       "sourceType": "statute",
       "jurisdiction": "CA",
       "passage": "Subject to subdivision (b), an owner of residential real property shall not, over the course of any 12-month period, increase the gross rental rate for a dwelling or a unit more than 5 percent plus the percentage change in the cost of living, or 10 percent, whichever is lower, of the lowest gross rental rate charged for that dwelling or unit at any time during the 12 months prior to the effective date of the increase.",
-      "keywords": ["rent", "cap", "increase", "tenant", "landlord", "rent control", "ab 1482", "cost of living", "cpi"],
+      "keywords": [
+        "rent",
+        "cap",
+        "increase",
+        "tenant",
+        "landlord",
+        "rent control",
+        "ab 1482",
+        "cost of living",
+        "cpi"
+      ],
       "publishedAt": "2019-10-08",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "2020-01-01",
@@ -28,7 +38,14 @@
       "sourceType": "bill",
       "jurisdiction": "CA",
       "passage": "This bill would, until January 1, 2030, prohibit an owner of residential real property from, over the course of any 12-month period, increasing the gross rental rate for a dwelling or unit more than 5% plus the percentage change in the cost of living, as defined, or 10%, whichever is lower, of the lowest gross rental rate charged for the immediately preceding 12 months, subject to specified conditions.",
-      "keywords": ["ab 1482", "tenant protection act", "rent", "cap", "2030", "chaptered"],
+      "keywords": [
+        "ab 1482",
+        "tenant protection act",
+        "rent",
+        "cap",
+        "2030",
+        "chaptered"
+      ],
       "publishedAt": "2019-10-08",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "2020-01-01",
@@ -43,7 +60,14 @@
       "sourceType": "agency_guidance",
       "jurisdiction": "CA",
       "passage": "Annual rent increases are capped at \"5% plus the percentage change in the cost of living,\" up to a maximum of 10%. How much your rent can be increased depends on where you live and when the rent increase takes effect.",
-      "keywords": ["rent", "increase", "cap", "attorney general", "cost of living", "tenant"],
+      "keywords": [
+        "rent",
+        "increase",
+        "cap",
+        "attorney general",
+        "cost of living",
+        "tenant"
+      ],
       "publishedAt": null,
       "retrievedAt": "2026-11-16",
       "effectiveDate": null,
@@ -58,7 +82,14 @@
       "sourceType": "bill",
       "jurisdiction": "CA",
       "passage": "An act to amend, repeal, and add Sections 1946.2 and 1947.12 of the Civil Code, relating to tenancy. [Approved by Governor September 30, 2023. Filed with Secretary of State September 30, 2023.]",
-      "keywords": ["sb 567", "just cause", "eviction", "tenancy", "1946.2", "1947.12"],
+      "keywords": [
+        "sb 567",
+        "just cause",
+        "eviction",
+        "tenancy",
+        "1946.2",
+        "1947.12"
+      ],
       "publishedAt": "2023-09-30",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "2024-04-01",
@@ -73,7 +104,15 @@
       "sourceType": "constitution",
       "jurisdiction": "CA",
       "passage": "The maximum amount of any ad valorem tax on real property shall not exceed One percent (1%) of the full cash value of such property.",
-      "keywords": ["property tax", "proposition 13", "prop 13", "1 percent", "rate", "assessed", "homeowner"],
+      "keywords": [
+        "property tax",
+        "proposition 13",
+        "prop 13",
+        "1 percent",
+        "rate",
+        "assessed",
+        "homeowner"
+      ],
       "publishedAt": "1978-06-06",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "1978-07-01",
@@ -88,7 +127,15 @@
       "sourceType": "constitution",
       "jurisdiction": "CA",
       "passage": "The full cash value base may reflect from year to year the inflationary rate not to exceed 2 percent for any given year or reduction as shown in the consumer price index or comparable data for the area under taxing jurisdiction, or may be reduced to reflect substantial damage, destruction, or other factors causing a decline in value.",
-      "keywords": ["property tax", "proposition 13", "prop 13", "assessed value", "2 percent", "inflation", "reassessment"],
+      "keywords": [
+        "property tax",
+        "proposition 13",
+        "prop 13",
+        "assessed value",
+        "2 percent",
+        "inflation",
+        "reassessment"
+      ],
       "publishedAt": "1978-06-06",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "1978-07-01",
@@ -103,7 +150,15 @@
       "sourceType": "constitution",
       "jurisdiction": "CA",
       "passage": "The \"full cash value\" means the county assessor's valuation of real property as shown on the 1975-76 tax bill under \"full cash value\" or, thereafter, the appraised value of real property when purchased, newly constructed, or a change in ownership has occurred after the 1975 assessment.",
-      "keywords": ["property tax", "reassessment", "purchase", "change in ownership", "full cash value", "buy", "home"],
+      "keywords": [
+        "property tax",
+        "reassessment",
+        "purchase",
+        "change in ownership",
+        "full cash value",
+        "buy",
+        "home"
+      ],
       "publishedAt": "1978-06-06",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "1978-07-01",
@@ -117,7 +172,14 @@
       "sourceType": "agency_guidance",
       "jurisdiction": "CA",
       "passage": "The California individual mandate generally requires that, beginning 2020, all California residents maintain minimum essential health coverage (MEC) for each month of the year.",
-      "keywords": ["health insurance", "individual mandate", "coverage", "penalty", "minimum essential coverage", "covered california"],
+      "keywords": [
+        "health insurance",
+        "individual mandate",
+        "coverage",
+        "penalty",
+        "minimum essential coverage",
+        "covered california"
+      ],
       "publishedAt": null,
       "retrievedAt": "2026-11-16",
       "effectiveDate": "2020-01-01",
@@ -131,7 +193,14 @@
       "sourceType": "agency_report",
       "jurisdiction": "CA",
       "passage": "The penalty is imposed per uninsured person for each month they do not maintain minimum essential coverage.",
-      "keywords": ["health insurance", "penalty", "uninsured", "franchise tax board", "individual mandate", "month"],
+      "keywords": [
+        "health insurance",
+        "penalty",
+        "uninsured",
+        "franchise tax board",
+        "individual mandate",
+        "month"
+      ],
       "publishedAt": "2025-03-01",
       "retrievedAt": "2026-11-16",
       "effectiveDate": null,
@@ -145,7 +214,13 @@
       "sourceType": "agency_analysis",
       "jurisdiction": "CA",
       "passage": "This bill creates the Minimum Essential Coverage Individual Mandate under Title 24 (commencing with Section 100700) of the Government Code (GC)",
-      "keywords": ["sb 78", "individual mandate", "health insurance", "minimum essential coverage", "government code 100700"],
+      "keywords": [
+        "sb 78",
+        "individual mandate",
+        "health insurance",
+        "minimum essential coverage",
+        "government code 100700"
+      ],
       "publishedAt": "2019-06-27",
       "retrievedAt": "2026-11-16",
       "effectiveDate": "2020-01-01",
@@ -160,11 +235,106 @@
       "sourceType": "bill",
       "jurisdiction": "CA",
       "passage": "This bill would require the Franchise Tax Board to waive the Individual Shared Responsibility Penalty for an individual who either was enrolled in minimum essential coverage for at least 6 consecutive months during the taxable year, or had",
-      "keywords": ["ab 2564", "penalty", "waiver", "health insurance", "6 months", "individual mandate"],
+      "keywords": [
+        "ab 2564",
+        "penalty",
+        "waiver",
+        "health insurance",
+        "6 months",
+        "individual mandate"
+      ],
       "publishedAt": null,
       "retrievedAt": "2026-11-16",
       "effectiveDate": null,
       "status": "introduced"
+    },
+    {
+      "id": "ca-boe-homeowners-exemption",
+      "domain": "tax",
+      "title": "Board of Equalization — Homeowners' Exemption",
+      "url": "https://www.boe.ca.gov/proptaxes/homeowners_exemption.htm",
+      "sourceType": "agency_guidance",
+      "jurisdiction": "CA",
+      "passage": "The California Constitution provides a $7,000 reduction in the taxable value for a qualifying owner-occupied home. The home must have been the principal place of residence of the owner on the lien date, January 1st.",
+      "keywords": [
+        "homeowners exemption",
+        "property tax",
+        "7,000",
+        "owner-occupied",
+        "exemption"
+      ],
+      "publishedAt": null,
+      "retrievedAt": "2026-11-28",
+      "effectiveDate": null,
+      "status": "guidance"
+    },
+    {
+      "id": "ca-ftb-renters-credit-existing",
+      "domain": "tax",
+      "title": "Franchise Tax Board bill analysis (SB 681, 2025) — current renter's credit",
+      "url": "https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/SB681-041025-052325.pdf",
+      "sourceType": "agency_analysis",
+      "jurisdiction": "CA",
+      "passage": "Current state law allows qualifying renters that meet certain adjusted gross income (AGI) limitations a nonrefundable credit of $60 or $120, based on filing status. The amount of the credit is unrelated to the amount of rent paid.",
+      "keywords": [
+        "renter's credit",
+        "renters credit",
+        "tax credit",
+        "rent",
+        "franchise tax board",
+        "income tax"
+      ],
+      "publishedAt": "2025-04-10",
+      "retrievedAt": "2026-11-28",
+      "effectiveDate": null,
+      "status": "guidance"
+    },
+    {
+      "id": "ca-ab1157-2025-digest",
+      "domain": "housing",
+      "title": "AB 1157 (2025–2026), Affordable Rent Act — Legislative Counsel's Digest (did not pass)",
+      "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1157",
+      "retrievedVia": "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab1157",
+      "sourceType": "bill",
+      "jurisdiction": "CA",
+      "passage": "This bill would reduce the permissible gross rental rate increase to the lesser of 2% plus the percentage change in the cost of living, or 5%. This bill would delete the January 1, 2030, repeal date, thereby extending these provisions indefinitely.",
+      "keywords": [
+        "ab 1157",
+        "affordable rent act",
+        "rent cap",
+        "lower",
+        "2 percent",
+        "5 percent",
+        "bill",
+        "proposal"
+      ],
+      "publishedAt": null,
+      "retrievedAt": "2026-11-28",
+      "effectiveDate": null,
+      "status": "failed"
+    },
+    {
+      "id": "ca-sb566-2025-digest",
+      "domain": "tax",
+      "title": "SB 566 (2025–2026) — homeowners' exemption and renter's credit — Legislative Counsel's Digest (did not pass)",
+      "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB566",
+      "retrievedVia": "https://calmatters.digitaldemocracy.org/bills/ca_202520260sb566",
+      "sourceType": "bill",
+      "jurisdiction": "CA",
+      "passage": "This bill, beginning with the lien date for the 2026–27 fiscal year, would increase the homeowners' exemption, for certain homeowners, from $7,000 to $50,000 of the full value of a dwelling.",
+      "keywords": [
+        "sb 566",
+        "homeowners exemption",
+        "property tax",
+        "50,000",
+        "senior",
+        "bill",
+        "proposal"
+      ],
+      "publishedAt": null,
+      "retrievedAt": "2026-11-28",
+      "effectiveDate": null,
+      "status": "failed"
     }
   ]
 }

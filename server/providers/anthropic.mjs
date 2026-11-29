@@ -1,4 +1,4 @@
-import { PLAN_TOOL, PLAN_SYSTEM, ANSWER_TOOL, answerSystem, answerUser } from '../prompts.mjs';
+import { PLAN_TOOL, PLAN_SYSTEM, ANSWER_TOOL, answerSystem, answerUser, EXTRACT_TOOL, extractSystem, extractUser } from '../prompts.mjs';
 
 // Anthropic Messages API adapter. Uses forced tool use so the model must return schema-shaped JSON.
 // The API key is read on the server only; it never reaches browser code.
@@ -39,6 +39,10 @@ export function createAnthropicProvider({
     async compose({ question, plan, evidenceText, modelVersion, scenarioModel }) {
       const { input, usage } = await callTool({ system: answerSystem({ modelVersion, scenarioModel }), user: answerUser({ question, plan, evidenceText }), tool: ANSWER_TOOL, maxTokens: 1500 });
       return { ...input, usage };
+    },
+    async extractImpacts({ bill, text, mechanisms }) {
+      const { input } = await callTool({ system: extractSystem(mechanisms), user: extractUser({ bill, text }), tool: EXTRACT_TOOL, maxTokens: 1500 });
+      return Array.isArray(input.impacts) ? input.impacts : [];
     },
   };
 }
