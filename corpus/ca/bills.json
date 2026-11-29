@@ -1,0 +1,90 @@
+{
+  "snapshotVersion": "ca-bills-2026-11-28",
+  "note": "Curated bill snapshot used when no Open States key is configured, and as reviewed examples alongside live data. Digest and analysis sentences are exact text (some joined from line-split quotes); retrievedVia names the page they were read from. Impact specs here are human-curated and reviewed; specs extracted from live bills are marked unreviewed.",
+  "bills": [
+    {
+      "id": "ca-20252026-AB1157",
+      "jurisdiction": "CA",
+      "session": "20252026",
+      "identifier": "AB 1157",
+      "title": "Tenancy: just cause termination: rent increases.",
+      "domain": "housing",
+      "status": "failed",
+      "latestAction": { "date": "2026-02-02", "description": "From committee: Filed with the Chief Clerk pursuant to Joint Rule 56." },
+      "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1157",
+      "retrievedVia": "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab1157",
+      "retrievedAt": "2026-11-28",
+      "digest": [
+        "Existing law prohibits an owner of residential real property, except as specified, from increasing over the course of any 12-month period the gross rental rate for a dwelling or a unit more than 5% plus the percentage change in the cost of living, or 10%, whichever is lower",
+        "This bill would revise these provisions by removing the exemption for separately alienable residential real property and, instead, only exempting a mobilehome if the above-described criteria are met.",
+        "This bill would reduce the permissible gross rental rate increase to the lesser of 2% plus the percentage change in the cost of living, or 5%.",
+        "This bill would delete the January 1, 2030, repeal date, thereby extending these provisions indefinitely."
+      ],
+      "analyses": [],
+      "impacts": [
+        {
+          "mechanism": "rent_cap",
+          "params": { "basePct": 2, "maxPct": 5 },
+          "flags": { "coversSingleFamily": true, "removesSunset": true },
+          "quotes": {
+            "basePct": "the lesser of 2% plus the percentage change in the cost of living, or 5%",
+            "maxPct": "the lesser of 2% plus the percentage change in the cost of living, or 5%",
+            "coversSingleFamily": "removing the exemption for separately alienable residential real property",
+            "removesSunset": "would delete the January 1, 2030, repeal date"
+          },
+          "extractedBy": "curated",
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "ca-20252026-SB566",
+      "jurisdiction": "CA",
+      "session": "20252026",
+      "identifier": "SB 566",
+      "title": "Real property tax: Personal Income Tax Law: homeowners' exemption: renter's credit.",
+      "domain": "tax",
+      "status": "failed",
+      "latestAction": { "date": "2026-02-02", "description": "Returned to Secretary of Senate pursuant to Joint Rule 56." },
+      "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB566",
+      "retrievedVia": "https://calmatters.digitaldemocracy.org/bills/ca_202520260sb566",
+      "retrievedAt": "2026-11-28",
+      "digest": [
+        "This bill, beginning with the lien date for the 2026–27 fiscal year, would increase the homeowners' exemption, for certain homeowners, from $7,000 to $50,000 of the full value of a dwelling.",
+        "The Personal Income Tax Law authorizes various credits against the taxes imposed by that law, including a credit for qualified renters in the amount of $120 for spouses filing joint returns, heads of household, and surviving spouses if adjusted gross income is $50,000 or less, and in the amount of $60 for other individuals if adjusted gross income is $25,000 or less.",
+        "Existing law requires the Franchise Tax Board to annually adjust for inflation these adjusted gross income amounts.",
+        "This bill, for taxable years beginning on and after January 1, 2026, would increase this credit for a qualified renter to $550 for spouses filing joint returns, heads of household, and surviving spouses, as specified, if adjusted gross income is $50,000 or less, as adjusted for inflation, and to an amount equal to $275 for other individuals, as specified, if adjusted gross income is $25,000 or less, as adjusted for inflation."
+      ],
+      "analyses": [
+        {
+          "source": "Board of Equalization legislative analysis, April 7, 2025",
+          "url": "https://www.boe.ca.gov/legdiv/pdf/0566sb022025rd.pdf",
+          "text": "This bill, beginning with the lien date for the 2026-27 fiscal year, provides an increased homeowners' property tax exemption for senior citizens, age 62 and older, from $7,000 to $50,000 of assessed value."
+        }
+      ],
+      "impacts": [
+        {
+          "mechanism": "homeowners_exemption",
+          "params": { "amount": 50000 },
+          "conditions": { "minAge": 62 },
+          "quotes": {
+            "amount": "from $7,000 to $50,000 of the full value of a dwelling",
+            "minAge": "for senior citizens, age 62 and older, from $7,000 to $50,000 of assessed value"
+          },
+          "extractedBy": "curated",
+          "reviewed": true
+        },
+        {
+          "mechanism": "renters_credit",
+          "params": { "jointAmount": 550, "otherAmount": 275 },
+          "quotes": {
+            "jointAmount": "would increase this credit for a qualified renter to $550 for spouses filing joint returns",
+            "otherAmount": "to an amount equal to $275 for other individuals"
+          },
+          "extractedBy": "curated",
+          "reviewed": true
+        }
+      ]
+    }
+  ]
+}
